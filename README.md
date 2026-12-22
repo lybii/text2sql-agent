@@ -7,6 +7,16 @@ in which every number is checked against the result.
 
 > *“Doanh thu căn hộ tại Hà Nội theo tháng năm 2025”* → plan → **approve** → line chart + table + grounded summary
 
+## Business problem
+
+Business teams at a real-estate company need timely answers about sales and inventory. Today, an analyst often has to wait for the data team to write SQL and return a report, even for routine questions. That delay makes it harder to investigate revenue, projects, customers, and stock while decisions are being made.
+
+The goal of Text2SQL Agent is to let a business analyst ask a question in natural Vietnamese and receive a trustworthy answer without writing SQL. The assistant interprets the question, uses the relevant dataset schema and metric definitions, drafts a query, and explains what it will calculate. If the time period, metric, or scope is unclear, it asks a follow-up question and keeps the conversation context. Once the user approves the SQL, the system executes it and returns a table, chart, and explanation tied to the actual result.
+
+The workflow must also protect business data. Users see only datasets they are entitled to query; access to restricted datasets requires an administrator's decision. Analysts can inspect, edit, or cancel generated SQL before execution. The system validates queries, limits rows and execution time, uses read-only database access, and records actions for audit. Administrators review access requests and monitor quality, costs, and failures without receiving automatic access to restricted data.
+
+The original problem statement also calls for measuring SQL accuracy and controlling the amount of data scanned by warehouse queries. This repository implements accuracy evaluation and query safeguards with PostgreSQL analytical views. Its dashboard tracks model cost and query latency; warehouse bytes-scanned accounting and threshold alerts are outside the current implementation.
+
 Further reading:
 
 - [Detailed architecture (Vietnamese)](docs/ARCHITECTURE.md)
@@ -70,6 +80,10 @@ Open http://localhost:5173 and use a sample account:
 | `manager@text2sql.vn` | `Manager@123` | Also has access to staff performance |
 | `admin@text2sql.vn` | `Admin@123` | Review access requests, revoke, view AI-quality stats and audit log |
 
+**Sign-in screen:** enter an account's email and password, or select **Đăng ký** (Register) to create a new account.
+
+![Text2SQL Agent sign-in screen](docs/images/auth/01-login.png)
+
 Use a real model: set `LLM_PROVIDER=openai` and `OPENAI_API_KEY`. Optionally set `LLM_FALLBACK_MODEL` and the `LANGFUSE_*` keys.
 Run `docker compose --profile observability up -d` for Prometheus (:9090) and Grafana (:3000).
 
@@ -128,6 +142,30 @@ Sign in as `analyst@text2sql.vn`. Analysts can query the **Customers**, **Invent
 **6. Access requests:** decisions on restricted dataset access.
 
 ![Analyst access requests](docs/images/analyst/06-access-requests.png)
+
+## Administrator workflow
+
+Sign in as `admin@text2sql.vn`. Administrators manage dataset access and review system operation. The administrator role does not grant read access to restricted datasets and cannot approve its own access requests.
+
+1. **Review access requests.** Open **Duyệt quyền** (Access review) and use **Chờ duyệt** (Pending) or **Tất cả** (All) to inspect requests. Each request shows the user, dataset, reason, and submission time.
+2. **Make a decision.** Select **Phê duyệt** (Approve) to grant access, optionally with an expiration date. Select **Từ chối** (Reject) with a required comment when the request should not be granted. The requester can see the outcome under **Yêu cầu truy cập** (Access requests).
+3. **Manage active grants.** Check **Quyền đang hiệu lực** (Active grants) to see who can use restricted datasets. Select **Thu hồi** (Revoke) when access is no longer appropriate. Access is checked again when a query runs.
+4. **Monitor AI quality.** Open **Chất lượng AI** (AI quality) and choose a reporting period. Review query outcomes, input and SQL guardrail rates, approval and SQL edit rates, latency, token use, and model cost to spot problems.
+5. **Inspect the audit trail.** Open **Nhật ký audit** (Audit log) to trace access decisions and query events by time, actor, action, and target. The audit table is append-only.
+
+### Administrator screenshots
+
+**1. Access review:** pending requests, decision controls, and active grants.
+
+![Administrator access review and active grants](docs/images/admin/01-access-review.png)
+
+**2. AI quality:** operational and safety metrics for the selected period.
+
+![Administrator AI quality dashboard](docs/images/admin/02-ai-quality.png)
+
+**3. Audit log:** recorded access and query events.
+
+![Administrator audit log](docs/images/admin/03-audit-log.png)
 
 ## Results (provider `demo`, seed 42)
 
