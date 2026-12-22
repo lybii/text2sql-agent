@@ -74,7 +74,7 @@ async def stats(_: AdminUser, session: SessionDep, days: int = Query(30, ge=1, l
                 func.coalesce(func.sum(QueryRun.completion_tokens), 0),
                 func.coalesce(func.sum(QueryRun.cost_usd), 0.0),
                 func.count().filter(QueryRun.llm_route == "cache"),
-                func.count().filter(QueryRun.llm_route.in_(("fallback", "demo"))),
+                func.count().filter(QueryRun.llm_route.in_(("fallback", "deterministic"))),
                 func.count().filter(QueryRun.sql.is_not(None)),
                 func.count().filter(QueryRun.explanation_grounded.is_(False)),
                 func.count().filter(QueryRun.explanation_grounded.is_not(None)),

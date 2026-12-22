@@ -1,4 +1,4 @@
-"""Deterministic synthetic data (seed 42) + demo accounts. Idempotent: truncates source data first.
+"""Deterministic synthetic data (seed 42) + sample accounts. Idempotent: truncates source data first.
 
 Run as the database owner:  MIGRATION_DATABASE_URL=... python -m scripts.seed
 All names/projects are fictional.
@@ -46,10 +46,28 @@ MIDDLE = ["Văn", "Thị", "Minh", "Đức", "Thu", "Ngọc", "Quang", "Hải", 
 FIRST = ["An", "Bình", "Châu", "Dũng", "Giang", "Hà", "Hùng", "Khánh", "Linh", "Long", "Mai", "Nam",
          "Phúc", "Quân", "Sơn", "Thảo", "Trang", "Tuấn", "Vy", "Yến"]  # fmt: skip
 
-DEMO_USERS = [
-    ("admin@demo.local", "Quản trị viên", "Admin@123", "admin"),
-    ("analyst@demo.local", "Chuyên viên phân tích", "Analyst@123", "user"),
-    ("manager@demo.local", "Trưởng phòng kinh doanh", "Manager@123", "user"),
+SAMPLE_USERS = [
+    ("admin@text2sql.vn", "Quản trị viên", "Admin@123", "admin"),
+    ("analyst@text2sql.vn", "Chuyên viên phân tích", "Analyst@123", "user"),
+    ("manager@text2sql.vn", "Trưởng phòng kinh doanh", "Manager@123", "user"),
+]
+
+PENDING_ACCESS_REQUESTS = [
+    (
+        "lan.analytics@text2sql.vn",
+        "Lê Thu Lan",
+        "Phân tích tỷ lệ hoàn thành chỉ tiêu theo khu vực trong quý 4/2025.",
+    ),
+    (
+        "quan.sales@text2sql.vn",
+        "Trần Minh Quân",
+        "Đánh giá hiệu quả bán hàng của nhóm dự án phía Nam năm 2025.",
+    ),
+    (
+        "hoa.operations@text2sql.vn",
+        "Nguyễn Thị Hoa",
+        "Đối chiếu doanh thu và hoa hồng theo nhân viên cho báo cáo tháng 10/2025.",
+    ),
 ]
 
 
@@ -207,7 +225,17 @@ async def seed(conn: AsyncConnection) -> dict[str, int]:
             y, m = (y + 1, 1) if m == 12 else (y, m + 1)
     await _insert(conn, "source.sales_targets", targets)
 
-    for email, name, password, role in DEMO_USERS:
+    # Keep existing local databases in sync with the sample account names.
+    await conn.execute(
+        text(
+            "UPDATE app.users SET email = replace(email, '@demo.local', '@text2sql.vn')"
+            " WHERE email LIKE '%@demo.local'"
+        )
+    )
+    await conn.execute(text("UPDATE app.query_runs SET llm_model = 'semantic-rules' WHERE llm_model = 'demo-rules'"))
+    await conn.execute(text("UPDATE app.query_runs SET llm_route = 'deterministic' WHERE llm_route = 'demo'"))
+
+    for email, name, password, role in SAMPLE_USERS:
         await conn.execute(
             text(
                 "INSERT INTO app.users (email, full_name, password_hash, role) VALUES (:e, :n, :p, :r)"
@@ -215,13 +243,35 @@ async def seed(conn: AsyncConnection) -> dict[str, int]:
             ),
             {"e": email, "n": name, "p": hash_password(password), "r": role},
         )
-    # Manager can see staff performance out of the box; the analyst must request it (demo of the flow).
+    for email, name, reason in PENDING_ACCESS_REQUESTS:
+        await conn.execute(
+            text(
+                "INSERT INTO app.users (email, full_name, password_hash, role) VALUES (:e, :n, :p, 'user')"
+                " ON CONFLICT (email) DO NOTHING"
+            ),
+            {"e": email, "n": name, "p": hash_password("Analyst@123")},
+        )
+        await conn.execute(
+            text(
+                """
+                INSERT INTO app.access_requests (user_id, dataset_code, reason)
+                SELECT u.id, 'staff_performance', :reason FROM app.users u
+                WHERE u.email = :email
+                  AND NOT EXISTS (
+                      SELECT 1 FROM app.access_requests r
+                      WHERE r.user_id = u.id AND r.dataset_code = 'staff_performance' AND r.reason = :reason
+                  )
+                """
+            ),
+            {"email": email, "reason": reason},
+        )
+    # Manager can see staff performance out of the box; the analyst must request it.
     await conn.execute(
         text(
             """
             INSERT INTO app.entitlements (user_id, dataset_code, granted_by)
             SELECT m.id, 'staff_performance', a.id FROM app.users m, app.users a
-            WHERE m.email = 'manager@demo.local' AND a.email = 'admin@demo.local'
+            WHERE m.email = 'manager@text2sql.vn' AND a.email = 'admin@text2sql.vn'
             ON CONFLICT (user_id, dataset_code) DO NOTHING
             """
         )

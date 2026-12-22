@@ -103,6 +103,12 @@ async def plan_question(
     sql = state.get("sql")
     dataset_code = state.get("dataset_code")
     llm_usage = [u for u in usage if u.route != "demo"] or usage
+    stored_model = llm_usage[-1].model if llm_usage else None
+    if stored_model == "demo-rules":
+        stored_model = "semantic-rules"
+    stored_route = "cache" if state.get("from_cache") else (llm_usage[-1].route if llm_usage else None)
+    if stored_route == "demo":
+        stored_route = "deterministic"
     run = QueryRun(
         user_id=user.id,
         conversation_id=conversation.id,
@@ -122,8 +128,8 @@ async def plan_question(
         else None,
         trace_id=trace_id,
         prompt_version=PROMPT_VERSION,
-        llm_model=llm_usage[-1].model if llm_usage else None,
-        llm_route="cache" if state.get("from_cache") else (llm_usage[-1].route if llm_usage else None),
+        llm_model=stored_model,
+        llm_route=stored_route,
         prompt_tokens=sum(u.prompt_tokens for u in usage),
         completion_tokens=sum(u.completion_tokens for u in usage),
         cost_usd=sum(gateway.cost(u) for u in usage),

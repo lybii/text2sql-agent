@@ -58,17 +58,17 @@ cp .env.example .env            # change the passwords / JWT secret
 docker compose up --build       # db → migrate + seed → backend :8000 → frontend :5173
 ```
 
-Open http://localhost:5173 and use a demo account:
+Open http://localhost:5173 and use a sample account:
 
 | Account | Password | Can do |
 |---|---|---|
-| `analyst@demo.local` | `Analyst@123` | Query open datasets; must request access to *Hiệu suất nhân viên* |
-| `manager@demo.local` | `Manager@123` | Also has access to staff performance |
-| `admin@demo.local` | `Admin@123` | Review access requests, revoke, view AI-quality stats and audit log |
+| `analyst@text2sql.vn` | `Analyst@123` | Query open datasets; must request access to *Hiệu suất nhân viên* |
+| `manager@text2sql.vn` | `Manager@123` | Also has access to staff performance |
+| `admin@text2sql.vn` | `Admin@123` | Review access requests, revoke, view AI-quality stats and audit log |
 
 ## Luồng nghiệp vụ của Chuyên viên phân tích
 
-Đăng nhập bằng tài khoản `analyst@demo.local`. Chuyên viên có thể hỏi dữ liệu **Khách hàng**, **Sản phẩm & tồn kho** và **Giao dịch bán hàng**. Bộ dữ liệu **Hiệu suất nhân viên** cần được cấp quyền trước khi truy vấn.
+Đăng nhập bằng tài khoản `analyst@text2sql.vn`. Chuyên viên có thể hỏi dữ liệu **Khách hàng**, **Sản phẩm & tồn kho** và **Giao dịch bán hàng**. Bộ dữ liệu **Hiệu suất nhân viên** cần được cấp quyền trước khi truy vấn.
 
 1. **Tìm dữ liệu cần phân tích.** Mở **Danh mục dữ liệu** để xem bộ dữ liệu, chỉ số, chiều phân tích và các câu hỏi mẫu. Bấm một câu hỏi mẫu để đưa câu hỏi sang màn hình chat.
 2. **Đặt câu hỏi.** Trong **Hỏi dữ liệu**, bấm **Cuộc trò chuyện mới**, chọn câu gợi ý hoặc tự nhập câu hỏi tiếng Việt, rồi bấm **Gửi**. Các cuộc trò chuyện trước nằm ở mục **Gần đây**.
@@ -112,7 +112,7 @@ Try: *Doanh thu theo thành phố năm 2025* · *Top 3 dự án có doanh thu ca
 ### Local development
 
 ```bash
-make db-up migrate seed     # PostgreSQL in Docker on :5444, schema + deterministic demo data
+make db-up migrate seed     # PostgreSQL in Docker on :5444, schema + deterministic sample data
 make api                    # backend :8000 (uv)
 make web                    # frontend :5173
 make check                  # ruff + mypy + pytest (unit + integration) + tsc + vitest
@@ -148,7 +148,7 @@ backend/
     core/ db/ analysis/
   semantic/         sales · inventory · customers · staff_performance (YAML)
   migrations/       Alembic baseline: schemas, least-privilege roles, views, audit trigger
-  scripts/seed.py   deterministic synthetic data + demo users
+  scripts/seed.py   deterministic synthetic data + sample users
   eval/             golden & red-team sets, runner, paired compare, LLM judge
   tests/            unit (no DB) · integration (PostgreSQL)
 frontend/src/       api/ · features/{auth,chat,catalog,access,admin}/ · components/ · lib/

@@ -61,7 +61,7 @@ export function StatsPage() {
               <Stat label="Input bị chặn" value={pct(s.rates.input_blocked)} hint="Prompt injection hoặc câu hỏi quá dài" />
               <Stat label="SQL bị guard từ chối" value={pct(s.rates.guard_rejected)} />
               <Stat label="Diễn giải không kiểm chứng" value={pct(s.llm.ungrounded_explanation_rate)} hint="đã thay bằng bản tất định" />
-              <Stat label="Route suy giảm" value={pct(s.llm.degraded_route_rate)} hint="fallback / demo" />
+              <Stat label="Route suy giảm" value={pct(s.llm.degraded_route_rate)} hint="Đã dùng phương án dự phòng" />
             </Section>
             <Section title="Human-in-the-loop">
               <Stat label="Tỷ lệ duyệt" value={pct(s.hitl.approval_rate)} hint={`${num(s.hitl.approved)} duyệt, ${num(s.hitl.auto_executed)} tự chạy`} />

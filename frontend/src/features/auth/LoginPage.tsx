@@ -4,12 +4,6 @@ import { Navigate } from "react-router";
 import { Button, ErrorText, inputClass } from "../../components/ui";
 import { useAuth } from "./AuthContext";
 
-const DEMO = [
-  { label: "Chuyên viên", email: "analyst@demo.local", password: "Analyst@123" },
-  { label: "Trưởng phòng", email: "manager@demo.local", password: "Manager@123" },
-  { label: "Quản trị", email: "admin@demo.local", password: "Admin@123" },
-];
-
 export function LoginPage() {
   const { user, login, register } = useAuth();
   const [mode, setMode] = useState<"login" | "register">("login");
@@ -77,18 +71,6 @@ export function LoginPage() {
             </button>
           </p>
         </form>
-        {mode === "login" && (
-          <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-white/60 p-4">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Tài khoản demo</p>
-            <div className="flex flex-wrap gap-2">
-              {DEMO.map((d) => (
-                <Button key={d.email} variant="secondary" size="sm" onClick={() => (setEmail(d.email), setPassword(d.password))}>
-                  {d.label}
-                </Button>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

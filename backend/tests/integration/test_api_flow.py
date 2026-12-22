@@ -19,7 +19,7 @@ async def ask(
 
 async def test_requires_authentication(client: httpx.AsyncClient) -> None:
     assert (await client.get("/datasets")).status_code == 401
-    bad = await client.post("/auth/login", json={"email": "analyst@demo.local", "password": "wrong"})
+    bad = await client.post("/auth/login", json={"email": "analyst@text2sql.vn", "password": "wrong"})
     assert bad.status_code == 401
 
 
@@ -87,7 +87,7 @@ async def test_access_request_lifecycle_and_recheck(
     )
     assert req.status_code in (201, 409)
     pending = (await client.get("/admin/access-requests", headers=admin)).json()
-    mine = next(p for p in pending if p["requester_email"] == "analyst@demo.local")
+    mine = next(p for p in pending if p["requester_email"] == "analyst@text2sql.vn")
     assert (await client.get("/admin/access-requests", headers=analyst)).status_code == 403
     rejected = await client.post(
         f"/admin/access-requests/{mine['id']}/decision", json={"decision": "reject"}, headers=admin
@@ -102,7 +102,7 @@ async def test_access_request_lifecycle_and_recheck(
     assert run["status"] == "awaiting_approval" and run["risk_level"] == "high"
 
     ent = next(e for e in (await client.get("/admin/entitlements", headers=admin)).json()
-               if e["user_email"] == "analyst@demo.local")  # fmt: skip
+               if e["user_email"] == "analyst@text2sql.vn")  # fmt: skip
     assert (await client.delete(f"/admin/entitlements/{ent['id']}", headers=admin)).status_code == 204
     result = (
         await client.post(

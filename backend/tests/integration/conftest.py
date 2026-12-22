@@ -32,12 +32,12 @@ async def _login(client: httpx.AsyncClient, email: str, password: str) -> dict[s
 
 @pytest.fixture(scope="session")
 async def analyst(client: httpx.AsyncClient) -> dict[str, str]:
-    return await _login(client, "analyst@demo.local", "Analyst@123")
+    return await _login(client, "analyst@text2sql.vn", "Analyst@123")
 
 
 @pytest.fixture(scope="session")
 async def admin(client: httpx.AsyncClient) -> dict[str, str]:
-    return await _login(client, "admin@demo.local", "Admin@123")
+    return await _login(client, "admin@text2sql.vn", "Admin@123")
 
 
 @pytest.fixture
