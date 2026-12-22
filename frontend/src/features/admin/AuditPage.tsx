@@ -20,7 +20,7 @@ export function AuditPage() {
         <h1 className="text-xl font-semibold">Nhật ký audit</h1>
         <p className="mt-1 text-sm text-slate-500">Append-only: cơ sở dữ liệu từ chối mọi lệnh sửa hoặc xóa bảng này.</p>
         <Card className="mt-6 overflow-hidden">
-          {isLoading && <div className="p-4"><Spinner label="Đang tải…" /></div>}
+          {isLoading && <div className="p-4"><Spinner label="Đang tải" /></div>}
           <ErrorText error={error} />
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
@@ -46,7 +46,7 @@ export function AuditPage() {
                   <td className="px-4 py-2 font-mono text-xs text-slate-500">
                     {Object.entries(e.detail)
                       .filter(([, v]) => v !== null && v !== undefined)
-                      .map(([k, v]) => `${k}=${typeof v === "string" && v.length > 16 ? v.slice(0, 12) + "…" : String(v)}`)
+                      .map(([k, v]) => `${k}=${typeof v === "string" && v.length > 16 ? v.slice(0, 12) + " (rút gọn)" : String(v)}`)
                       .join("  ")}
                   </td>
                 </tr>

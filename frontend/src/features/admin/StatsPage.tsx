@@ -47,24 +47,24 @@ export function StatsPage() {
             ))}
           </select>
         </div>
-        {isLoading && <div className="mt-6"><Spinner label="Đang tải…" /></div>}
+        {isLoading && <div className="mt-6"><Spinner label="Đang tải" /></div>}
         <ErrorText error={error} />
         {s && (
           <>
             <Section title="Kết quả">
               <Stat label="Tổng câu hỏi" value={num(s.totals.runs)} />
-              <Stat label="Thực thi thành công" value={pct(s.rates.execution_success)} hint={`${num(s.totals.succeeded ?? 0)} thành công · ${num(s.totals.failed ?? 0)} lỗi`} />
+              <Stat label="Thực thi thành công" value={pct(s.rates.execution_success)} hint={`${num(s.totals.succeeded ?? 0)} thành công, ${num(s.totals.failed ?? 0)} lỗi`} />
               <Stat label="Hỏi lại để làm rõ" value={pct(s.rates.clarification)} />
               <Stat label="Thiếu quyền" value={pct(s.rates.access_required)} />
             </Section>
             <Section title="Guardrails">
-              <Stat label="Input bị chặn" value={pct(s.rates.input_blocked)} hint="prompt injection, quá dài…" />
+              <Stat label="Input bị chặn" value={pct(s.rates.input_blocked)} hint="Prompt injection hoặc câu hỏi quá dài" />
               <Stat label="SQL bị guard từ chối" value={pct(s.rates.guard_rejected)} />
               <Stat label="Diễn giải không kiểm chứng" value={pct(s.llm.ungrounded_explanation_rate)} hint="đã thay bằng bản tất định" />
               <Stat label="Route suy giảm" value={pct(s.llm.degraded_route_rate)} hint="fallback / demo" />
             </Section>
             <Section title="Human-in-the-loop">
-              <Stat label="Tỷ lệ duyệt" value={pct(s.hitl.approval_rate)} hint={`${num(s.hitl.approved)} duyệt · ${num(s.hitl.auto_executed)} tự chạy`} />
+              <Stat label="Tỷ lệ duyệt" value={pct(s.hitl.approval_rate)} hint={`${num(s.hitl.approved)} duyệt, ${num(s.hitl.auto_executed)} tự chạy`} />
               <Stat label="Tỷ lệ sửa SQL" value={pct(s.hitl.edit_rate)} hint="override rate" />
               <Stat label="Thời gian chờ duyệt (median)" value={s.hitl.median_seconds_to_approve == null ? "—" : `${s.hitl.median_seconds_to_approve} s`} />
               <Stat label="Hủy / hết hạn / thay thế" value={`${num(s.hitl.cancelled)} / ${num(s.hitl.expired)} / ${num(s.hitl.superseded)}`} />

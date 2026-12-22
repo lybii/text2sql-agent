@@ -66,6 +66,43 @@ Open http://localhost:5173 and use a demo account:
 | `manager@demo.local` | `Manager@123` | Also has access to staff performance |
 | `admin@demo.local` | `Admin@123` | Review access requests, revoke, view AI-quality stats and audit log |
 
+## Luồng nghiệp vụ của Chuyên viên phân tích
+
+Đăng nhập bằng tài khoản `analyst@demo.local`. Chuyên viên có thể hỏi dữ liệu **Khách hàng**, **Sản phẩm & tồn kho** và **Giao dịch bán hàng**. Bộ dữ liệu **Hiệu suất nhân viên** cần được cấp quyền trước khi truy vấn.
+
+1. **Tìm dữ liệu cần phân tích.** Mở **Danh mục dữ liệu** để xem bộ dữ liệu, chỉ số, chiều phân tích và các câu hỏi mẫu. Bấm một câu hỏi mẫu để đưa câu hỏi sang màn hình chat.
+2. **Đặt câu hỏi.** Trong **Hỏi dữ liệu**, bấm **Cuộc trò chuyện mới**, chọn câu gợi ý hoặc tự nhập câu hỏi tiếng Việt, rồi bấm **Gửi**. Các cuộc trò chuyện trước nằm ở mục **Gần đây**.
+3. **Xem đề xuất truy vấn.** Trợ lý diễn giải cách hiểu câu hỏi, chọn bộ dữ liệu và tạo SQL. Trạng thái **Chờ bạn duyệt** cho biết SQL chưa được chạy. Chuyên viên kiểm tra điều kiện lọc, khoảng thời gian, cách tính và các giả định trước khi quyết định.
+4. **Duyệt, sửa hoặc hủy.** Bấm **Duyệt & chạy** nếu SQL đúng. Nếu cần điều chỉnh, bấm **Sửa SQL**, sửa nội dung rồi bấm **Lưu & kiểm tra SQL**; sau khi SQL được kiểm tra lại, duyệt để chạy. Bấm **Hủy** nếu không muốn thực thi. Yêu cầu duyệt có thời hạn; đặt câu hỏi mới có thể thay thế yêu cầu đang chờ.
+5. **Đọc và đánh giá kết quả.** Sau khi chạy thành công, màn hình hiển thị phần diễn giải, biểu đồ và bảng số liệu. Có thể mở lại SQL đã dùng và chọn **Hữu ích** hoặc **Chưa đúng** để gửi phản hồi.
+6. **Xin quyền khi gặp dữ liệu hạn chế.** Với bộ dữ liệu **Hiệu suất nhân viên**, bấm **Yêu cầu truy cập** trong danh mục hoặc **Gửi yêu cầu truy cập** trong chat, nhập lý do và gửi. Theo dõi trạng thái ở **Yêu cầu truy cập**. Khi quản trị viên phê duyệt, đặt lại câu hỏi để lấy kết quả.
+
+### Ảnh minh họa
+
+**1. Danh mục dữ liệu:** xem các bộ dữ liệu, chỉ số và quyền truy cập.
+
+![Chuyên viên xem danh mục dữ liệu](docs/images/analyst/01-dataset-catalog.png)
+
+**2. Cuộc trò chuyện mới:** chọn câu gợi ý hoặc nhập câu hỏi tiếng Việt.
+
+![Chuyên viên bắt đầu cuộc trò chuyện mới](docs/images/analyst/02-new-conversation.png)
+
+**3. SQL chờ duyệt:** kiểm tra cách hiểu câu hỏi và truy vấn trước khi chạy.
+
+![SQL đang chờ Chuyên viên duyệt](docs/images/analyst/03-sql-awaiting-approval.png)
+
+**4. Sửa SQL:** điều chỉnh truy vấn rồi lưu để hệ thống kiểm tra lại.
+
+![Chuyên viên chỉnh sửa SQL](docs/images/analyst/04-edit-sql.png)
+
+**5. Kết quả truy vấn:** xem phần diễn giải, biểu đồ và bảng số liệu.
+
+![Chuyên viên xem kết quả truy vấn](docs/images/analyst/05-query-result.png)
+
+**6. Yêu cầu truy cập:** theo dõi trạng thái cấp quyền cho bộ dữ liệu hạn chế.
+
+![Chuyên viên theo dõi yêu cầu truy cập](docs/images/analyst/06-access-requests.png)
+
 Use a real model: set `LLM_PROVIDER=openai` and `OPENAI_API_KEY`. Optionally set `LLM_FALLBACK_MODEL` and the `LANGFUSE_*` keys.
 Run `docker compose --profile observability up -d` for Prometheus (:9090) and Grafana (:3000).
 

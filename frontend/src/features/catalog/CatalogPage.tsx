@@ -30,9 +30,11 @@ function DatasetCard({ dataset }: { dataset: Dataset }) {
             {canQuery ? <Database className="size-4 text-brand-600" /> : <Lock className="size-4 text-rose-500" />}
             {dataset.name}
           </h3>
-          <p className="mt-0.5 text-xs text-slate-400">
-            {dataset.code} · {dataset.owner} · {dataset.sensitivity === "confidential" ? "Mật" : "Nội bộ"}
-          </p>
+          <div className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-slate-400">
+            <span>Mã: {dataset.code}</span>
+            <span>Phụ trách: {dataset.owner}</span>
+            <span>{dataset.sensitivity === "confidential" ? "Mật" : "Nội bộ"}</span>
+          </div>
         </div>
         <Badge tone={access.tone}>{access.label}</Badge>
       </div>
@@ -51,7 +53,7 @@ function DatasetCard({ dataset }: { dataset: Dataset }) {
       {dataset.dimensions.length > 0 && (
         <p className="mt-3 text-xs text-slate-500">
           <span className="font-semibold uppercase tracking-wide text-slate-400">Phân tích theo: </span>
-          {dataset.dimensions.join(" · ")}
+          {dataset.dimensions.join(", ")}
         </p>
       )}
 
@@ -112,7 +114,7 @@ export function CatalogPage() {
           Các dataset trợ lý được phép truy vấn. Dataset “cần cấp quyền” phải được quản trị viên phê duyệt.
         </p>
         <div className="mt-6">
-          {isLoading && <Spinner label="Đang tải…" />}
+          {isLoading && <Spinner label="Đang tải" />}
           <ErrorText error={error} />
           <div className="grid gap-4 md:grid-cols-2">
             {data?.map((d) => (

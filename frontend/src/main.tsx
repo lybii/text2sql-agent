@@ -24,7 +24,7 @@ function RequireAuth({ admin, children }: { admin?: boolean; children: ReactNode
   if (loading)
     return (
       <div className="flex h-full items-center justify-center">
-        <Spinner label="Đang tải…" />
+        <Spinner label="Đang tải" />
       </div>
     );
   if (!user) return <Navigate to="/login" replace />;

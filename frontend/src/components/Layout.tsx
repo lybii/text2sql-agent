@@ -1,8 +1,9 @@
 import clsx from "clsx";
 import { BarChart3, Database, FileClock, KeyRound, LogOut, MessagesSquare, ShieldCheck } from "lucide-react";
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Outlet, useLocation, useMatch } from "react-router";
 
 import { useAuth } from "../features/auth/AuthContext";
+import { ConversationSidebar } from "../features/chat/ConversationSidebar";
 
 const userLinks = [
   { to: "/chat", label: "Hỏi dữ liệu", icon: MessagesSquare },
@@ -34,9 +35,13 @@ function NavItem({ to, label, icon: Icon }: { to: string; label: string; icon: t
 
 export function Layout() {
   const { user, logout } = useAuth();
+  const location = useLocation();
+  const conversationMatch = useMatch("/chat/:conversationId");
+  const isChat = location.pathname === "/chat" || conversationMatch !== null;
+  const activeId = conversationMatch ? Number(conversationMatch.params.conversationId) : null;
   return (
     <div className="flex h-full">
-      <aside className="flex w-60 shrink-0 flex-col border-r border-slate-200 bg-white">
+      <aside className="flex w-64 shrink-0 flex-col border-r border-slate-200 bg-white">
         <div className="flex items-center gap-2 px-5 py-4">
           <div className="flex size-8 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white">T2S</div>
           <div>
@@ -44,7 +49,7 @@ export function Layout() {
             <p className="text-xs text-slate-500">Phân tích dữ liệu bán hàng</p>
           </div>
         </div>
-        <nav className="flex flex-1 flex-col gap-1 px-3">
+        <nav className={clsx("flex flex-col gap-1 px-3 pb-4", !isChat && "flex-1")}>
           {userLinks.map((l) => (
             <NavItem key={l.to} {...l} />
           ))}
@@ -57,6 +62,7 @@ export function Layout() {
             </>
           )}
         </nav>
+        {isChat && <ConversationSidebar activeId={activeId} />}
         <div className="border-t border-slate-200 p-3">
           <p className="truncate px-2 text-sm font-medium">{user?.full_name}</p>
           <p className="truncate px-2 text-xs text-slate-500">{user?.email}</p>

@@ -6,7 +6,6 @@ import {
   ChevronDown,
   Clock,
   Code2,
-  ExternalLink,
   KeyRound,
   Pencil,
   Play,
@@ -49,31 +48,6 @@ function SqlBlock({ sql, defaultOpen = false }: { sql: string; defaultOpen?: boo
         <Code2 className="size-3.5" /> SQL <ChevronDown className={clsx("size-3.5 transition-transform", open && "rotate-180")} />
       </button>
       {open && <pre className="scroll-thin mt-2 overflow-x-auto rounded-lg bg-slate-900 p-3 font-mono text-xs leading-relaxed text-slate-100">{sql}</pre>}
-    </div>
-  );
-}
-
-function MetricsFooter({ run }: { run: QueryRun }) {
-  const m = run.metrics;
-  const parts = [
-    m.llm_route && `route: ${m.llm_route}`,
-    m.llm_model,
-    m.prompt_tokens + m.completion_tokens > 0 && `${m.prompt_tokens + m.completion_tokens} tokens`,
-    m.cost_usd > 0 && `$${m.cost_usd.toFixed(4)}`,
-    m.planning_ms != null && `lập kế hoạch ${m.planning_ms} ms`,
-    m.execution_ms != null && `chạy ${m.execution_ms} ms`,
-    m.sql_attempts > 1 && `${m.sql_attempts} lần sinh SQL`,
-  ].filter(Boolean);
-  return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400">
-      {parts.map((p) => (
-        <span key={String(p)}>{p}</span>
-      ))}
-      {run.trace_url && (
-        <a href={run.trace_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 hover:text-brand-600">
-          trace <ExternalLink className="size-3" />
-        </a>
-      )}
     </div>
   );
 }
@@ -254,7 +228,7 @@ export function QueryCard({ run, reply, actions }: { run: QueryRun; reply: strin
       {run.interpretation && <p className="text-sm leading-relaxed text-slate-800">{run.interpretation}</p>}
 
       {run.status === "awaiting_approval" && <ApprovalPanel run={run} actions={actions} />}
-      {run.status === "running" && <Spinner label="Đang thực thi truy vấn…" />}
+      {run.status === "running" && <Spinner label="Đang thực thi truy vấn" />}
       {run.status === "succeeded" && <ResultPanel run={run} actions={actions} />}
       {run.status === "failed" && (
         <p className="flex items-start gap-2 text-sm text-rose-600">
@@ -274,7 +248,6 @@ export function QueryCard({ run, reply, actions }: { run: QueryRun; reply: strin
         </>
       )}
       {["cancelled", "superseded", "expired", "failed"].includes(run.status) && run.sql && <SqlBlock sql={run.sql} />}
-      <MetricsFooter run={run} />
     </div>
   );
 }

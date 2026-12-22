@@ -31,13 +31,13 @@ function RequestRow({ request }: { request: AccessRequest }) {
             {request.requester_name} <span className="font-normal text-slate-400">({request.requester_email})</span>
           </p>
           <p className="text-sm text-slate-600">
-            xin truy cập <b>{request.dataset_name}</b> · {formatDateTime(request.created_at)}
+            xin truy cập <b>{request.dataset_name}</b> lúc {formatDateTime(request.created_at)}
           </p>
           <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">“{request.reason}”</p>
           {request.reviewed_at && (
             <p className="mt-2 text-xs text-slate-500">
-              {request.reviewer_name} · {formatDateTime(request.reviewed_at)}
-              {request.review_comment && <> — “{request.review_comment}”</>}
+              Xử lý bởi {request.reviewer_name} lúc {formatDateTime(request.reviewed_at)}.
+              {request.review_comment && <> Ghi chú: “{request.review_comment}”.</>}
             </p>
           )}
         </div>
@@ -93,7 +93,7 @@ export function AdminAccessPage() {
           ))}
         </div>
         <div className="mt-4 space-y-3">
-          {requests.isLoading && <Spinner label="Đang tải…" />}
+          {requests.isLoading && <Spinner label="Đang tải" />}
           <ErrorText error={requests.error} />
           {requests.data?.length === 0 && <EmptyState icon={<ShieldCheck className="size-10" />} title="Không có yêu cầu nào" />}
           {requests.data?.map((r) => (

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { Bot, MessageSquarePlus, SendHorizontal, Sparkles, Trash2, User as UserIcon } from "lucide-react";
+import { Bot, SendHorizontal, Sparkles, User as UserIcon } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 
@@ -17,58 +17,6 @@ const SUGGESTIONS = [
   "Số khách hàng mới theo nguồn khách năm 2025",
   "Doanh thu là bao nhiêu?",
 ];
-
-function ConversationList({ activeId }: { activeId: number | null }) {
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const { data, isLoading } = useQuery({ queryKey: ["conversations"], queryFn: api.conversations });
-  const remove = useMutation({
-    mutationFn: api.deleteConversation,
-    onSuccess: (_, id) => {
-      queryClient.invalidateQueries({ queryKey: ["conversations"] });
-      if (id === activeId) navigate("/chat");
-    },
-  });
-
-  return (
-    <div className="flex w-64 shrink-0 flex-col border-r border-slate-200 bg-white">
-      <div className="p-3">
-        <button
-          onClick={() => navigate("/chat")}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-50"
-        >
-          <MessageSquarePlus className="size-4" /> Cuộc trò chuyện mới
-        </button>
-      </div>
-      <div className="scroll-thin flex-1 space-y-0.5 overflow-y-auto px-2 pb-3">
-        {isLoading && <div className="p-3"><Spinner /></div>}
-        {data?.map((c) => (
-          <div
-            key={c.id}
-            className={clsx(
-              "group flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm",
-              c.id === activeId ? "bg-brand-50 text-brand-700" : "text-slate-700 hover:bg-slate-100",
-            )}
-            onClick={() => navigate(`/chat/${c.id}`)}
-          >
-            <span className="flex-1 truncate">{c.title}</span>
-            <button
-              aria-label="Xóa cuộc trò chuyện"
-              className="hidden text-slate-400 hover:text-rose-600 group-hover:block"
-              onClick={(e) => {
-                e.stopPropagation();
-                remove.mutate(c.id);
-              }}
-            >
-              <Trash2 className="size-3.5" />
-            </button>
-          </div>
-        ))}
-        {data?.length === 0 && <p className="px-3 py-2 text-xs text-slate-400">Chưa có cuộc trò chuyện nào.</p>}
-      </div>
-    </div>
-  );
-}
 
 function MessageBubble({ message, actions }: { message: Message; actions: QueryActions }) {
   const isUser = message.role === "user";
@@ -178,12 +126,10 @@ export function ChatPage() {
   const messages = conversationId ? (detail?.messages ?? []) : [];
 
   return (
-    <div className="flex h-full">
-      <ConversationList activeId={conversationId} />
-      <div className="flex min-w-0 flex-1 flex-col">
+    <div className="flex h-full min-w-0 flex-col">
         <div className="scroll-thin flex-1 overflow-y-auto">
           <div className="mx-auto max-w-4xl space-y-6 px-6 py-6">
-            {isLoading && conversationId && <Spinner label="Đang tải…" />}
+            {isLoading && conversationId && <Spinner label="Đang tải" />}
             {messages.length === 0 && !pending && !isLoading && (
               <EmptyState icon={<Sparkles className="size-10" />} title="Hỏi dữ liệu bán hàng bằng tiếng Việt">
                 <p className="max-w-md text-sm">
@@ -212,7 +158,7 @@ export function ChatPage() {
                   actions={actions}
                 />
                 <div className="pl-11">
-                  <Spinner label="Đang phân tích câu hỏi và lập truy vấn…" />
+                  <Spinner label="Đang phân tích câu hỏi và lập truy vấn" />
                 </div>
               </>
             )}
@@ -240,11 +186,7 @@ export function ChatPage() {
               <SendHorizontal className="size-4" />
             </button>
           </div>
-          <p className="mx-auto mt-1.5 max-w-4xl text-[11px] text-slate-400">
-            SQL chỉ chạy sau khi bạn duyệt · truy vấn chỉ đọc trên vùng dữ liệu an toàn · tối đa 500 dòng
-          </p>
         </form>
-      </div>
     </div>
   );
 }

@@ -27,7 +27,7 @@ export function MyRequestsPage() {
         <h1 className="text-xl font-semibold">Yêu cầu truy cập của tôi</h1>
         <p className="mt-1 text-sm text-slate-500">Gửi yêu cầu từ trang Danh mục dữ liệu hoặc ngay trong cuộc trò chuyện.</p>
         <div className="mt-6 space-y-3">
-          {isLoading && <Spinner label="Đang tải…" />}
+          {isLoading && <Spinner label="Đang tải" />}
           <ErrorText error={error ?? cancel.error} />
           {data?.length === 0 && <EmptyState icon={<KeyRound className="size-10" />} title="Bạn chưa gửi yêu cầu nào" />}
           {data?.map((r) => (
@@ -39,9 +39,9 @@ export function MyRequestsPage() {
                   <p className="mt-2 text-xs text-slate-400">Gửi lúc {formatDateTime(r.created_at)}</p>
                   {r.reviewed_at && (
                     <p className="mt-1 text-xs text-slate-500">
-                      {r.reviewer_name} · {formatDateTime(r.reviewed_at)}
-                      {r.review_comment && <> — “{r.review_comment}”</>}
-                      {r.expires_at && <> · hết hạn {formatDateTime(r.expires_at)}</>}
+                      Xử lý bởi {r.reviewer_name} lúc {formatDateTime(r.reviewed_at)}.
+                      {r.review_comment && <> Ghi chú: “{r.review_comment}”.</>}{" "}
+                      {r.expires_at && <>Hết hạn lúc {formatDateTime(r.expires_at)}.</>}
                     </p>
                   )}
                 </div>

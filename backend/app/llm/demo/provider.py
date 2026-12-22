@@ -167,7 +167,7 @@ def explain_deterministic(inp: ExplainInput) -> Explanation:
         )
 
     def label(row: list[Any]) -> str:
-        return " · ".join(str(row[i]) for i in range(len(row)) if i not in numeric) or str(row[label_idx])
+        return ", ".join(str(row[i]) for i in range(len(row)) if i not in numeric) or str(row[label_idx])
 
     top = max(valid, key=lambda r: r[value_idx])
     bottom = min(valid, key=lambda r: r[value_idx])

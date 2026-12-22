@@ -103,7 +103,7 @@ def build_planning_graph(deps: AgentDeps) -> CompiledStateGraph[Any, Any, Any, A
             return {
                 "dataset_code": None,
                 "reply": "Mình chưa xác định được dữ liệu phù hợp. Bạn muốn xem chỉ số nào "
-                "(doanh thu, tồn kho, khách hàng mới, …)?",
+                "(chẳng hạn doanh thu, tồn kho hoặc khách hàng mới)?",
             }
         accessible = set(state.get("accessible_datasets", []))
         return {"dataset_code": next((c for c in known if c in accessible), known[0])}
